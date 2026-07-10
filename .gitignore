@@ -1,0 +1,23 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# .NET build outputs
+bin/
+obj/
+TestResults/
+artifacts/
+buildcheck/
+objcheck/
+
+# Local SDK and editor state
+.dotnet/
+.dotnet-cli/
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db

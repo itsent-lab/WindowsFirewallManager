@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore .\WindowsFirewallManager.sln
+
+      - name: Publish
+        run: >-
+          dotnet publish .\WindowsFirewallManager\WindowsFirewallManager.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          --no-restore
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=None
+          -p:DebugSymbols=false
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $publishDirectory = ".\WindowsFirewallManager\bin\Release\net8.0-windows\win-x64\publish"
+          New-Item -ItemType Directory -Path ".\artifacts" -Force | Out-Null
+          Copy-Item "$publishDirectory\WindowsFirewallManager.exe" ".\artifacts\WindowsFirewallManager.exe"
+          Compress-Archive -Path ".\artifacts\WindowsFirewallManager.exe" -DestinationPath ".\artifacts\WindowsFirewallManager-win-x64.zip"
+          $hash = (Get-FileHash ".\artifacts\WindowsFirewallManager.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  WindowsFirewallManager.exe" | Set-Content ".\artifacts\SHA256SUMS.txt" -Encoding utf8
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" `
+            ".\artifacts\WindowsFirewallManager.exe" `
+            ".\artifacts\WindowsFirewallManager-win-x64.zip" `
+            ".\artifacts\SHA256SUMS.txt" `
+            --title "WindowsFirewallManager ${{ github.ref_name }}" `
+            --generate-notes

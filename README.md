@@ -27,6 +27,15 @@
 
 앱은 `WindowsFirewallManager\app.manifest`에서 `requireAdministrator`로 실행되도록 구성되어 있습니다.
 
+## Important Notice
+
+이 앱은 Windows 방화벽 정책을 직접 변경하므로 적용 또는 삭제 전에 대상 exe 경로와 규칙 조건을 확인해야 합니다.
+
+- 규칙 적용 시 선택한 exe 경로와 연결된 기존 인바운드/아웃바운드 규칙도 현재 입력값으로 수정됩니다.
+- 규칙 삭제 시 선택한 exe 경로와 연결된 규칙을 일괄 삭제합니다.
+- 새로 생성하는 허용 규칙은 도메인/개인/공용 프로필 전체에 적용됩니다.
+- 중요한 운영 환경에서는 현재 방화벽 정책을 백업한 뒤 사용하는 것을 권장합니다.
+
 ## How It Works
 
 ### Rule Lookup
@@ -88,6 +97,21 @@ Windows 방화벽 정책은 COM 인터페이스 `HNetCfg.FwPolicy2`를 통해 �
 dotnet build .\WindowsFirewallManager.sln
 ```
 
+## Publish
+
+Windows x64 self-contained 단일 실행 파일은 다음 명령으로 생성할 수 있습니다.
+
+```powershell
+dotnet publish .\WindowsFirewallManager\WindowsFirewallManager.csproj `
+  --configuration Release `
+  --runtime win-x64 `
+  --self-contained true `
+  -p:PublishSingleFile=true `
+  -p:IncludeNativeLibrariesForSelfExtract=true
+```
+
+`v`로 시작하는 태그를 푸시하면 GitHub Actions가 실행 파일, ZIP 압축본, SHA-256 체크섬을 GitHub Release에 자동으로 등록합니다.
+
 ## Run Output
 
 ```text
@@ -115,3 +139,6 @@ WindowsFirewallManager/
 - `WindowsFirewallManager\Models\FirewallRuleEnsureOptions.cs`
 - `WindowsFirewallManager\Models\FirewallRuleItem.cs`
 
+## License
+
+이 프로젝트는 [MIT License](LICENSE)로 배포됩니다.
