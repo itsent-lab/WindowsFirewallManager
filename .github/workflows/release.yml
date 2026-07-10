@@ -22,7 +22,7 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Restore
-        run: dotnet restore .\WindowsFirewallManager.sln
+        run: dotnet restore .\WindowsFirewallManager\WindowsFirewallManager.csproj --runtime win-x64
 
       - name: Publish
         run: >-
